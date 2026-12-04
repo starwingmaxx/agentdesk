@@ -1,0 +1,25 @@
+{
+  "name": "graphmemo",
+  "version": "1.0.0",
+  "description": "Persistent graph memory for MCP agents, backed by embedded Relate",
+  "main": "src/server.js",
+  "scripts": {
+    "test": "node test/store.test.js",
+    "start": "node src/server.js",
+    "test:mcp": "node test/mcp.test.js",
+    "demo": "node scripts/demo.js"
+  },
+  "keywords": [
+    "relate",
+    "mcp"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@relate/relate": "^1.3.0",
+    "zod": "^4.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

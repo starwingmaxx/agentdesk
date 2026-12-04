@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FAF5FF">
+  <title>AgentDesk · Safety and memory console</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="graph-icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="m10 7-4 8m8-8 4 8M8 18h8"/></symbol>
+    <symbol id="flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7L4 19a1.3 1.3 0 0 0 1 2h14a1.3 1.3 0 0 0 1-2l-6-9V3M8 15h8"/></symbol>
+    <symbol id="audit-icon" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6m-6 4h6m-6 4h4"/></symbol>
+    <symbol id="reset-icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 7M3 4v8h8"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="inbox" viewBox="0 0 24 24"><path d="m4 5-2 9v5h20v-5l-2-9ZM2 14h6l2 3h4l2-3h6"/></symbol>
+  </svg>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <div class="brand">
+        <span class="brand-mark"><svg aria-hidden="true"><use href="#shield"/></svg></span>
+        <div><h1>AgentDesk</h1><p>Safety and memory for AI-agent work</p></div>
+      </div>
+      <div class="header-controls">
+        <button id="kill" type="button" role="switch" aria-checked="false" aria-label="Kill switch">
+          <span class="switch-track" aria-hidden="true"></span> Kill switch <span id="kill-state" class="muted">Off</span>
+        </button>
+        <button id="reset" type="button"><svg aria-hidden="true"><use href="#reset-icon"/></svg>Reset demo data</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="overview"><h2>Operator console</h2><p><svg aria-hidden="true"><use href="#lock"/></svg> Local workspace</p></div>
+    <dl class="stats" aria-label="Workspace counts">
+      <div><dt><svg aria-hidden="true"><use href="#inbox"/></svg> Memories</dt><dd id="stat-memories">0</dd></div>
+      <div><dt><svg aria-hidden="true"><use href="#graph-icon"/></svg> Relations</dt><dd id="stat-relations">0</dd></div>
+      <div><dt><svg aria-hidden="true"><use href="#shield"/></svg> Blocked</dt><dd id="stat-blocked">0</dd></div>
+      <div><dt><svg aria-hidden="true"><use href="#audit-icon"/></svg> Audit entries</dt><dd id="stat-audit">0</dd></div>
+    </dl>
+    <div class="console">
+      <section class="panel intake" aria-labelledby="intake-title">
+        <header class="panel-heading">
+          <span class="section-icon"><svg aria-hidden="true"><use href="#shield"/></svg></span>
+          <div><h2 id="intake-title">Intake &amp; pipeline</h2><p>Inspect a message before acting on it.</p></div>
+        </header>
+        <form id="intake-form">
+          <label for="message">Incoming message for the agent</label>
+          <textarea id="message" rows="5" required placeholder="Paste a message or choose a sample below…"></textarea>
+          <div id="samples" class="samples" role="group" aria-label="Sample messages"></div>
+          <button class="btn-primary run" type="submit"><svg aria-hidden="true"><use href="#play"/></svg>Run pipeline</button>
+          <p id="intake-error" class="feedback" role="status"></p>
+        </form>
+        <div class="subhead"><h3>Pipeline stages</h3><span id="gate-result" class="badge" aria-live="polite">Ready</span></div>
+        <ol id="stages" class="stages" aria-live="polite"></ol>
+        <div class="subhead"><h3>Approval queue</h3><span id="pending-count" class="badge">0 pending</span></div>
+        <ul id="approvals" class="records"></ul>
+        <p id="approval-feedback" class="feedback" role="status"></p>
+        <div class="subhead"><h3>Action log</h3></div>
+        <ul id="actions" class="records"></ul>
+      </section>
+
+      <section class="panel memory" aria-labelledby="memory-title">
+        <header class="panel-heading">
+          <span class="section-icon"><svg aria-hidden="true"><use href="#graph-icon"/></svg></span>
+          <div><h2 id="memory-title">Memory graph</h2><p>Explore memories and their relationships.</p></div>
+        </header>
+        <div class="graph-frame"><svg id="graph" aria-label="Memory graph. Select a node for details." xmlns="http://www.w3.org/2000/svg"></svg></div>
+        <ul class="legend" aria-label="Memory kinds">
+          <li><i class="fact"></i>Fact</li><li><i class="event"></i>Event</li><li><i class="preference"></i>Preference</li>
+        </ul>
+        <div id="selected" class="selected" aria-live="polite">Select a node to view its memory.</div>
+        <form id="memory-form">
+          <div class="subhead"><h3>Add memory</h3></div>
+          <label for="memory-text">Memory text</label>
+          <input id="memory-text" name="text" required maxlength="8000" placeholder="Enter a memory">
+          <div class="form-row">
+            <div><label for="memory-kind">Kind</label><select id="memory-kind" name="kind"><option value="fact">Fact</option><option value="event">Event</option><option value="preference">Preference</option></select></div>
+            <button class="btn-secondary" type="submit">Add</button>
+          </div>
+          <p class="feedback" role="status"></p>
+        </form>
+        <form id="relate-form">
+          <div class="subhead"><h3>Link memories</h3></div>
+          <div class="form-row endpoints">
+            <div><label for="from">From</label><select id="from" name="fromId" required></select></div>
+            <div><label for="to">To</label><select id="to" name="toId" required></select></div>
+          </div>
+          <div class="form-row">
+            <div><label for="relation-kind">Relation kind</label><input id="relation-kind" name="kind" required maxlength="80" placeholder="e.g. supports"></div>
+            <button class="btn-secondary" type="submit">Link</button>
+          </div>
+          <p class="feedback" role="status"></p>
+        </form>
+        <form id="recall-form">
+          <div class="subhead"><h3>Recall memories</h3></div>
+          <div class="form-row recall-row">
+            <div><label for="query">Search query</label><input id="query" name="query" required maxlength="1000" placeholder="e.g. Atlas"></div>
+            <div><label for="depth">Depth</label><select id="depth" name="depth"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></div>
+            <button class="btn-secondary" type="submit">Recall</button>
+          </div>
+          <p class="feedback" role="status"></p>
+        </form>
+        <ul id="recall-results" class="records" aria-live="polite"></ul>
+      </section>
+
+      <section class="panel canary" aria-labelledby="canary-title">
+        <header class="panel-heading">
+          <span class="section-icon"><svg aria-hidden="true"><use href="#flask"/></svg></span>
+          <div><h2 id="canary-title">Canary lab</h2><p>Detect restricted markers in messages.</p></div>
+        </header>
+        <form id="canary-form">
+          <label for="canary-label">Canary label</label>
+          <input id="canary-label" name="label" required maxlength="80" placeholder="e.g. Internal guide">
+          <button class="btn-secondary full" type="submit">Plant a canary</button>
+          <p class="feedback" role="status"></p>
+        </form>
+        <p class="canary-guide"><svg aria-hidden="true"><use href="#lock"/></svg> Copy a token into a document the agent might read. If the token appears in an incoming message, the gate blocks execution.</p>
+        <div class="subhead"><h3>Planted canaries</h3><span id="canary-count" class="badge">0</span></div>
+        <ul id="canaries" class="records"></ul>
+        <p id="copy-feedback" class="feedback" role="status"></p>
+      </section>
+    </div>
+
+    <section class="panel audit" aria-labelledby="audit-title">
+      <header class="panel-heading audit-heading">
+        <span class="section-icon"><svg aria-hidden="true"><use href="#audit-icon"/></svg></span>
+        <div><h2 id="audit-title">Audit trail</h2><p>Review the activity log and verify its checksum chain.</p></div>
+        <div class="audit-controls"><span id="verify-result" aria-live="polite"></span><button id="verify" class="btn-secondary" type="button">Verify chain</button></div>
+      </header>
+      <table>
+        <thead><tr><th scope="col">Seq</th><th scope="col">Time</th><th scope="col">Type</th><th scope="col">Detail</th><th scope="col">Hash</th></tr></thead>
+        <tbody id="audit-rows"></tbody>
+      </table>
+    </section>
+    <noscript><p>Enable JavaScript to use AgentDesk.</p></noscript>
+  </main>
+</body>
+</html>

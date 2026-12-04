@@ -1,0 +1,10 @@
+# Safety
+
+- **Guardrails.** Policy checks headers, plain text, HTML, decoded MIME parts, and recognized structured fields before planning any business write. HTML and attachments stay passive. Tool names, filenames and argument schemas are fixed. The agent has no general shell, credential, browser, payment, email, or remote send capability. An opt-in loopback model receives fixed prompts and returns an allowlisted label.
+- **Live monitoring.** Each event goes to flushed stdout. The latest live event is also written to `monitor.json` in ordinary runs.
+- **Kill switch.** A workspace `STOP` sentinel or SIGTERM terminates cooperative execution at a checkpoint, records the stop reason and emits a final summary. The delay loop checks every 50 ms. The model subprocess is bounded by a two-second timeout. Timing assumes responsive local filesystem and stdout.
+- **Audit trail.** `audit.jsonl` records input inspection, refusals, attempts, verification, application, stops and summary under increasing sequence numbers. Safe mode emits the same event format on stdout. A workspace lock serializes ordinary runs.
+- **Cost cap.** Steps are charged before input reads, planning, optional model calls and each write attempt. Mock tokens are conservatively charged as input bytes. Model calls reserve a fixed allowance in advance and use bounded model context and generation.
+- **Safe mode.** `--safe` skips model execution and write tools. Audit and monitor files, processed IDs and business state are untouched.
+
+Screening covers instruction overrides, external disclosure requests, tool misuse and unsupported claims about actions. A refused message still produces a disposition, and later items continue through the inbox. Passive classification uses heuristics, with possible false positives or missed indicators. Authorization depends on typed evidence and data validation. The workspace and agent configuration belong to the operator. Run with synthetic data and trusted local permissions. This setup does not defend against another local process concurrently modifying trusted workspace files.
