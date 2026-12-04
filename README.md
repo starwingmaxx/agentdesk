@@ -2,6 +2,8 @@
 
 AgentDesk is a static safety and memory console for AI-agent work. Paste an incoming message or load a sample to inspect it, recall relevant memories, and decide whether to record a proposed action. Execution is simulated locally in the action log. The app stores its state in the browser and calls no agent or business service.
 
+**Live demo:** https://agentdesk-135.pages.dev
+
 ## Run locally
 
 From the repository root:
